@@ -27,7 +27,7 @@ class AudioPlayerService {
   // ---------------------------------------------------------------------------
   /// The radio stream URL. Update this constant if the stream endpoint changes.
   static const String _streamUrl =
-      'https://n0a.radiojar.com/4ywdgup3bnzuv?rj-ttl=5&rj-tok=AAABnZkCr3QALpGPr1jZU3WFTA';
+      'https://a12.siar.us/listen/radiosuaranabawiy/stream';
 
   // ---------------------------------------------------------------------------
   // Public API

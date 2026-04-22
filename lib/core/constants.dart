@@ -15,7 +15,7 @@ class AppConstants {
 
   /// Radio stream URL.
   static const String streamUrl =
-      'https://n0a.radiojar.com/4ywdgup3bnzuv?rj-ttl=5&rj-tok=AAABnZkCr3QALpGPr1jZU3WFTA';
+      'https://a12.siar.us/listen/radiosuaranabawiy/stream';
 }
 
 /// App-wide color palette — Dark theme with Gold accents.
