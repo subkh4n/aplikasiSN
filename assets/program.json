@@ -1,0 +1,154 @@
+{
+  "jadwal_radio_suara_nabawiy": [
+    {
+      "hari": "Ahad",
+      "jadwal": [
+        {"jam": "04.00 - 04.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "04.10 - 04.20", "program": "Adzan Subuh", "bersama": "Muadzin"},
+        {"jam": "04.25 - 04.40", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "04.45 - 06.30", "program": "Kuliah Subuh", "bersama": "Ustadz / Narasumber"},
+        {"jam": "06.30 - 07.30", "program": "ABATA", "bersama": "Penyiar"},
+        {"jam": "08.00 - 09.30", "program": "Dialog Agama", "bersama": "Team Dakwah"},
+        {"jam": "09.30 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - Dzuhur", "program": "Kisah Teladan", "bersama": "Penyiar"},
+        {"jam": "Dzuhur - 12.00", "program": "Wirid Dzuhur", "bersama": "Jamaah"},
+        {"jam": "12.00 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Sauki", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Mutiara Senja", "bersama": "Penyiar"},
+        {"jam": "Magrib - Isya'", "program": "Wirid Maghrib", "bersama": "Jamaah"},
+        {"jam": "19.00 - 21.00", "program": "Pemantap Hati", "bersama": "Ustadz"},
+        {"jam": "21.00 - 21.30", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "21.30 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Senin",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 07.00", "program": "Sunah Nabawiy", "bersama": "Penyiar"},
+        {"jam": "07.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Talk Show", "bersama": "Host & Tamu"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - Dzuhur", "program": "Kisah Teladan", "bersama": "Penyiar"},
+        {"jam": "Dzuhur - 12.00", "program": "Wirid Dzuhur", "bersama": "Jamaah"},
+        {"jam": "12.00 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Sauki", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Mutiara Senja", "bersama": "Penyiar"},
+        {"jam": "Magrib - Isya'", "program": "Majlis", "bersama": "Habaib/Ustadz"},
+        {"jam": "19.00 - 21.45", "program": "Dialog Agama", "bersama": "Panelis Dakwah"},
+        {"jam": "21.45 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Selasa",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 07.00", "program": "Sunah Nabawiy", "bersama": "Penyiar"},
+        {"jam": "07.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Talkshow", "bersama": "Penyiar"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - 12.00", "program": "Kisah Teladan", "bersama": "Penyiar"},
+        {"jam": "12.00 - 12.10", "program": "Wirid Dzuhur", "bersama": "Jamaah"},
+        {"jam": "12.10 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Sauki", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Basaudan", "bersama": "Jamaah"},
+        {"jam": "Magrib - Isya'", "program": "Majlis", "bersama": "Habaib"},
+        {"jam": "19.00 - 21.45", "program": "Dialog Agama", "bersama": "Ustadz"},
+        {"jam": "21.45 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Rabu",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Ragawi", "bersama": "Penyiar"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - 12.00", "program": "Kisah teladan", "bersama": "Penyiar"},
+        {"jam": "12.00 - 12.10", "program": "Wirid Dhuhur", "bersama": "Jamaah"},
+        {"jam": "12.00 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Tips Dan Kuliner", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Mutiara Senja", "bersama": "Penyiar"},
+        {"jam": "Magrib - Isya'", "program": "Wirid Maghrib", "bersama": "Jamaah"},
+        {"jam": "19.00 - 21.00", "program": "Mutiara Hikmah", "bersama": "Ustadz"},
+        {"jam": "21.00 - 21.45", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "21.45 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Kamis",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 07.00", "program": "Sunah Nabawiy", "bersama": "Penyiar"},
+        {"jam": "07.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Talkshow", "bersama": "Penyiar"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - 12.00", "program": "Kisah teladan", "bersama": "Penyiar"},
+        {"jam": "12.00 - 12.15", "program": "Wirid Dhuhur", "bersama": "Jamaah"},
+        {"jam": "12.00 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Tips Dan Kuliner", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Mutiara Senja", "bersama": "Penyiar"},
+        {"jam": "Magrib - Isya'", "program": "Majelis", "bersama": "Habaib"},
+        {"jam": "19.00 - 21.00", "program": "Pemantap Hati", "bersama": "Ustadz"},
+        {"jam": "21.00 - 21.45", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "21.45 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Jumat",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 07.00", "program": "Sunah Nabawiy", "bersama": "Penyiar"},
+        {"jam": "07.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Ragawi", "bersama": "Penyiar"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - Dzuhur", "program": "Sholat Jumat", "bersama": "Khathib & Jamaah"},
+        {"jam": "Dzuhur - 12.00", "program": "Wirid Dhuhur", "bersama": "Jamaah"},
+        {"jam": "12.00 - 13.00", "program": "Kalam Ilahi", "bersama": "Qori"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Sauki", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Majelis", "bersama": "Habaib"},
+        {"jam": "Magrib - Isya'", "program": "Majelis", "bersama": "Ustadz"},
+        {"jam": "19.00 - 21.00", "program": "Motivasi Kita", "bersama": "Motivator"},
+        {"jam": "21.00 - 21.45", "program": "Syair dan Do’a", "bersama": "Penyiar"},
+        {"jam": "21.45 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    },
+    {
+      "hari": "Sabtu",
+      "jadwal": [
+        {"jam": "05.00 - 05.10", "program": "Opening", "bersama": "Penyiar On Duty"},
+        {"jam": "05.10 - 05.35", "program": "Wirdus Shobah", "bersama": "Jamaah"},
+        {"jam": "05.35 - 06.00", "program": "Surat Pendek", "bersama": "Qori"},
+        {"jam": "06.00 - 07.00", "program": "Sunah Nabawiy", "bersama": "Penyiar"},
+        {"jam": "07.00 - 08.00", "program": "Kalam Salaf", "bersama": "Ustadz"},
+        {"jam": "08.00 - 10.00", "program": "Dialog Agama", "bersama": "Team Dakwah"},
+        {"jam": "10.00 - 11.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "11.00 - 12.00", "program": "Kisah Teladan", "bersama": "Penyiar"},
+        {"jam": "12.00- 13.00", "program": "Wirid Dhuhur", "bersama": "Jamaah"},
+        {"jam": "13.00 - 14.00", "program": "Siraman Rohani", "bersama": "Penyiar"},
+        {"jam": "14.00 - 16.00", "program": "Sauki", "bersama": "Penyiar"},
+        {"jam": "16.00 - Magrib", "program": "Majelis", "bersama": "Habaib"},
+        {"jam": "Magrib - Isya'", "program": "Majelis", "bersama": "Ustadz"},
+        {"jam": "19.00 - 21.00", "program": "Mutiara Hikmah", "bersama": "Ustadz"},
+        {"jam": "21.00 - 21.30", "program": "Syair Dan Doaku", "bersama": "Penyiar"},
+        {"jam": "21.30 - 22.00", "program": "Clossing", "bersama": "Penyiar On Duty"}
+      ]
+    }
+  ]
+}

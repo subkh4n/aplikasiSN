@@ -1,4 +1,6 @@
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import '../../core/constants.dart';
 
 /// AudioPlayerService — Singleton wrapper around [AudioPlayer] from just_audio.
 ///
@@ -26,8 +28,7 @@ class AudioPlayerService {
   // Stream URL
   // ---------------------------------------------------------------------------
   /// The radio stream URL. Update this constant if the stream endpoint changes.
-  static const String _streamUrl =
-      'https://a12.siar.us/listen/radiosuaranabawiy/stream';
+  static const String _streamUrl = AppConstants.streamUrl;
 
   // ---------------------------------------------------------------------------
   // Public API
@@ -37,10 +38,44 @@ class AudioPlayerService {
   ///
   /// Throws an exception if the stream URL cannot be reached, which should be
   /// caught and mapped to an error state by the BLoC.
-  Future<void> init() async {
-    await _player.setAudioSource(
-      AudioSource.uri(Uri.parse(_streamUrl)),
+  Future<void> init({String title = AppConstants.appName, String speaker = ''}) async {
+    final mediaItem = MediaItem(
+      id: 'suara_nabawiy_stream',
+      album: AppConstants.appName,
+      title: title,
+      artist: speaker,
+      artUri: Uri.parse('https://a12.siar.us/static/img/generic_song.jpg'), // Generic image or app logo URL
     );
+
+    final audioSource = AudioSource.uri(
+      Uri.parse(_streamUrl),
+      tag: mediaItem,
+    );
+
+    await _player.setAudioSource(audioSource, preload: false);
+  }
+
+  /// Update metadata
+  Future<void> updateMetadata({required String title, required String speaker}) async {
+    final mediaItem = MediaItem(
+      id: 'suara_nabawiy_stream',
+      album: AppConstants.appName,
+      title: title,
+      artist: speaker,
+      artUri: Uri.parse('https://a12.siar.us/static/img/generic_song.jpg'),
+    );
+    
+    final audioSource = AudioSource.uri(
+      Uri.parse(_streamUrl),
+      tag: mediaItem,
+    );
+
+    final wasPlaying = _player.playing;
+    await _player.setAudioSource(audioSource, preload: false);
+    
+    if (wasPlaying) {
+      await _player.play();
+    }
   }
 
   /// Start / resume playback.

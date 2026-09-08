@@ -18,9 +18,7 @@ class BottomNavBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.backgroundDark,
-        border: Border(
-          top: BorderSide(color: AppColors.white10, width: 0.5),
-        ),
+        border: Border(top: BorderSide(color: AppColors.white10, width: 0.5)),
       ),
       child: SafeArea(
         top: false,
@@ -31,25 +29,25 @@ class BottomNavBar extends StatelessWidget {
             children: [
               _NavItem(
                 icon: Icons.headphones_rounded,
-                label: 'LISTEN',
+                label: 'RADIO',
                 isActive: currentIndex == 0,
                 onTap: () => onTap(0),
               ),
               _NavItem(
                 icon: Icons.explore_rounded,
-                label: 'DISCOVER',
+                label: 'SHOLAT',
                 isActive: currentIndex == 1,
                 onTap: () => onTap(1),
               ),
               _NavItem(
-                icon: Icons.library_music_rounded,
-                label: 'LIBRARY',
+                icon: Icons.calendar_month_rounded,
+                label: 'KALENDER',
                 isActive: currentIndex == 2,
                 onTap: () => onTap(2),
               ),
               _NavItem(
-                icon: Icons.calendar_month_rounded,
-                label: 'SCHEDULE',
+                icon: Icons.schedule_rounded,
+                label: 'JADWAL',
                 isActive: currentIndex == 3,
                 onTap: () => onTap(3),
               ),
@@ -88,10 +86,7 @@ class _NavItem extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 24),
             const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTextStyles.navLabel.copyWith(color: color),
-            ),
+            Text(label, style: AppTextStyles.navLabel.copyWith(color: color)),
           ],
         ),
       ),
