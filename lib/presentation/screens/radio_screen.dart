@@ -21,8 +21,8 @@ import 'prayer_screen.dart';
 import 'schedule_menu_screen.dart';
 import 'calendar_screen.dart';
 import '../../data/services/location_service.dart';
-import '../../data/repositories/prayer_repository.dart';
-import '../../data/services/prayer_notification_service.dart';
+import '../../core/date_helper.dart';
+import '../../logic/blocs/prayer_cubit.dart';
 
 /// The main radio screen — redesigned with larger controls and cleaner layout.
 class RadioScreen extends StatefulWidget {
@@ -37,40 +37,25 @@ class _RadioScreenState extends State<RadioScreen> {
   final ScheduleRepository _scheduleRepo = ScheduleRepository();
   ProgramItem? _currentProgram;
   Timer? _timer;
+  Timer? _clockTimer;
   bool _isLoadingSchedule = true;
+  DateTime _currentTime = DateTime.now();
 
   @override
   void initState() {
     super.initState();
     _initSchedule();
-    _syncPrayerScheduleInBackground();
+    _startClockTimer();
   }
 
-  Future<void> _syncPrayerScheduleInBackground() async {
-    try {
-      final notifService = PrayerNotificationService();
-      await notifService.init();
-
-      final locService = LocationService();
-      final loc = await locService.determinePosition();
-
-      final prayerRepo = PrayerRepository();
-      final repoResult = await prayerRepo.getPrayerSchedule(
-        latitude: loc.latitude,
-        longitude: loc.longitude,
-        cityName: loc.cityName,
-        date: DateTime.now(),
-      );
-
-      final notifSettings = await prayerRepo.getNotificationSettings();
-      await notifService.scheduleDailyPrayers(
-        schedule: repoResult.schedule,
-        enabledPrayers: notifSettings,
-      );
-      debugPrint('[RadioScreen] Background prayer alarms synchronized successfully for 7 days');
-    } catch (e) {
-      debugPrint('[RadioScreen] Silent background prayer sync: $e');
-    }
+  void _startClockTimer() {
+    _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) {
+        setState(() {
+          _currentTime = DateTime.now();
+        });
+      }
+    });
   }
 
   Future<void> _initSchedule() async {
@@ -109,6 +94,7 @@ class _RadioScreenState extends State<RadioScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _clockTimer?.cancel();
     super.dispose();
   }
 
@@ -124,37 +110,6 @@ class _RadioScreenState extends State<RadioScreen> {
         ),
         child: Column(
           children: [
-            // ── App Bar ──
-            if (_navIndex != 1 && _navIndex != 2)
-              SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.menu_rounded,
-                            color: AppColors.white70, size: 24),
-                      ),
-                      const Expanded(
-                        child: Text(
-                          AppConstants.appName,
-                          style: AppTextStyles.appBarTitle,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.account_circle_outlined,
-                            color: AppColors.white70, size: 24),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
             // ── Main Content ──
             Expanded(
               child: _isLoadingSchedule
@@ -168,7 +123,13 @@ class _RadioScreenState extends State<RadioScreen> {
                               onBackPressed: () => setState(() => _navIndex = 0),
                             )
                           : _navIndex == 3
-                              ? ScheduleMenuScreen(schedules: _scheduleRepo.schedules)
+                              ? SafeArea(
+                                  bottom: false,
+                                  child: ScheduleMenuScreen(
+                                    schedules: _scheduleRepo.schedules,
+                                    currentProgram: _currentProgram,
+                                  ),
+                                )
                               : _buildRadioView(),
             ),
 
@@ -185,26 +146,200 @@ class _RadioScreenState extends State<RadioScreen> {
 
   Widget _buildRadioView() {
     final title = _currentProgram?.program ?? AppConstants.programTitle;
-    final speaker = _currentProgram != null ? 'Bersama ${_currentProgram!.bersama}' : AppConstants.programSpeaker;
+    final speaker = _currentProgram != null
+        ? 'Bersama ${_currentProgram!.bersama}'
+        : AppConstants.programSpeaker;
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    final dateString =
+        '${DateHelper.formatGregorian(_currentTime)} / ${DateHelper.formatHijri(_currentTime)}';
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
-          const SizedBox(height: 16),
+          // ── Ornamen Kubah Masjid dengan Info Sholat Terpadu di Bawah Lengkungan ──
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              // 1. Gambar ornamen kubah masjid utuh dengan transisi bawah halus (menyamarkan batas)
+              Padding(
+                padding: EdgeInsets.only(top: topPadding, left: 8, right: 8),
+                child: ShaderMask(
+                  shaderCallback: (Rect bounds) {
+                    return const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black,
+                        Colors.black,
+                        Color(0xD9000000),
+                        Color(0x4D000000),
+                        Colors.transparent,
+                      ],
+                      stops: [0.0, 0.72, 0.84, 0.93, 1.0],
+                    ).createShader(bounds);
+                  },
+                  blendMode: BlendMode.dstIn,
+                  child: AspectRatio(
+                    aspectRatio: 1024 / 683,
+                    child: Image.asset(
+                      'assets/images/header_ornament.jpg',
+                      width: double.infinity,
+                      fit: BoxFit.fitWidth,
+                      alignment: Alignment.topCenter,
+                    ),
+                  ),
+                ),
+              ),
 
-          // ── Logo with circular animation ──
-          BlocBuilder<RadioBloc, RadioState>(
-            buildWhen: (prev, curr) =>
-                (prev is RadioPlaying) != (curr is RadioPlaying),
-            builder: (context, state) {
-              return LogoHeader(
-                isPlaying: state is RadioPlaying,
-              );
-            },
+              // 2. Info Sholat & Lokasi (Tersinkronisasi 100% dengan Page Prayer via PrayerCubit)
+              BlocBuilder<PrayerCubit, PrayerState>(
+                builder: (context, prayerState) {
+                  String cityName = LocationService.defaultCity;
+                  String prayerName = 'Zuhur';
+                  String prayerTime = '--:--';
+                  String countdown = '- 00 : 00 : 00';
+
+                  if (prayerState is PrayerLoaded) {
+                    cityName = prayerState.locationName;
+                    final rawPrayerName = prayerState.nextPrayer.name;
+                    prayerName = rawPrayerName == 'Dzuhur' ? 'Zuhur' : rawPrayerName;
+                    prayerTime = prayerState.nextPrayer.time;
+                    countdown = prayerState.nextPrayer.formattedCountdown;
+                  }
+
+                  return Positioned(
+                    bottom: 50,
+                    left: 20,
+                    right: 20,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 1. Jadwal Sholat Berikutnya (Contoh: Zuhur 11:30 WIB)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              '$prayerName $prayerTime',
+                              style: const TextStyle(
+                                color: AppColors.white,
+                                fontSize: 27,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'WIB',
+                              style: TextStyle(
+                                color: AppColors.goldLight,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 3),
+
+                        // 2. Countdown Live (- 01 : 24 : 06)
+                        Text(
+                          countdown,
+                          style: const TextStyle(
+                            color: AppColors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 1.6,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+
+                        const SizedBox(height: 4),
+
+                        // 3. Tanggal Masehi / Tanggal Hijriah
+                        Text(
+                          dateString,
+                          style: const TextStyle(
+                            color: AppColors.white50,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w400,
+                            letterSpacing: 0.2,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+
+                        const SizedBox(height: 5),
+
+                        // 4. Lokasi & (Ganti) - Di bagian bawah kubah yang paling lebar agar muat nama desa/kecamatan panjang
+                        GestureDetector(
+                          onTap: () {
+                            // Berpindah ke tab Sholat (index 1) untuk ganti/detail lokasi
+                            setState(() => _navIndex = 1);
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.location_on,
+                                color: Color(0xFFE53935),
+                                size: 14,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  cityName,
+                                  style: const TextStyle(
+                                    color: AppColors.white90,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Text(
+                                '(Ganti)',
+                                style: TextStyle(
+                                  color: Color(0xFF4DB6AC),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
 
-          const SizedBox(height: 28),
+          // ── Radio Screen Content (Diangkat ke atas agar pas dan mengisi ruang di bawah kubah) ──
+          Transform.translate(
+            offset: const Offset(0, -28),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+              children: [
+                // ── Logo with circular animation ──
+                BlocBuilder<RadioBloc, RadioState>(
+                  buildWhen: (prev, curr) =>
+                      (prev is RadioPlaying) != (curr is RadioPlaying),
+                  builder: (context, state) {
+                    return LogoHeader(
+                      isPlaying: state is RadioPlaying,
+                    );
+                  },
+                ),
+
+                const SizedBox(height: 24),
 
           // ── Live Streaming Badge ──
           BlocBuilder<RadioBloc, RadioState>(
@@ -382,7 +517,11 @@ class _RadioScreenState extends State<RadioScreen> {
             },
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        ),
         ],
       ),
     );

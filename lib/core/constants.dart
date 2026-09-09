@@ -22,13 +22,13 @@ class AppConstants {
 class AppColors {
   AppColors._();
 
-  // Background
-  static const Color backgroundDark = Color(0xFF1A1210);
-  static const Color backgroundMid = Color(0xFF2A1F18);
-  static const Color backgroundWarm = Color(0xFF3D2E22);
-  static const Color backgroundAmber = Color(0xFF5C4330);
+  // Background — Deep Islamic Emerald & Teal (seamless blend with kubah ornament)
+  static const Color backgroundDark = Color(0xFF020E0C);
+  static const Color backgroundMid = Color(0xFF061815);
+  static const Color backgroundWarm = Color(0xFF0B2621);
+  static const Color backgroundAmber = Color(0xFF12362F);
 
-  // Gold / Amber accents
+  // Gold / Amber accents — harmonized with the kubah gold mandala
   static const Color gold = Color(0xFFD4A44A);
   static const Color goldLight = Color(0xFFE8C87A);
   static const Color goldDark = Color(0xFFB8892E);
@@ -46,16 +46,22 @@ class AppColors {
   static const Color liveGreen = Color(0xFF4CAF50);
 
   // UI Surface
-  static const Color surface = Color(0xFF2C2220);
-  static const Color surfaceLight = Color(0xFF3A2E28);
+  static const Color surface = Color(0xFF071F1B);
+  static const Color surfaceLight = Color(0xFF0E2E28);
   static const Color divider = Color(0x33FFFFFF);
 
   /// Main background gradient.
   static const LinearGradient backgroundGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [backgroundDark, backgroundMid, backgroundWarm, backgroundAmber, backgroundMid, backgroundDark],
-    stops: [0.0, 0.2, 0.4, 0.55, 0.75, 1.0],
+    colors: [
+      Color(0xFF020E0C),
+      Color(0xFF051815),
+      Color(0xFF0B2823),
+      Color(0xFF061B17),
+      Color(0xFF020E0C),
+    ],
+    stops: [0.0, 0.25, 0.55, 0.8, 1.0],
   );
 }
 

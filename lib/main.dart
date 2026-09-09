@@ -10,6 +10,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'core/constants.dart';
 import 'data/services/prayer_notification_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'logic/blocs/prayer_cubit.dart';
 import 'logic/blocs/radio_bloc.dart';
 import 'logic/blocs/recording_bloc.dart';
 import 'presentation/screens/radio_screen.dart';
@@ -66,6 +67,7 @@ class SuaraNabawiyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => RadioBloc()),
         BlocProvider(create: (_) => RecordingBloc()),
+        BlocProvider(create: (_) => PrayerCubit()..loadSchedule()),
       ],
       child: MaterialApp(
         title: AppConstants.appName,

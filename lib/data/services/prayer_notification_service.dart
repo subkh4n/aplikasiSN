@@ -21,6 +21,11 @@ class PrayerNotificationService {
   static const String adzanChannelDesc =
       'Notifikasi pengingat masuk waktu sholat Suara Nabawiy dengan kumandang Adzan';
 
+  static const String shubuhChannelId = 'shubuh_adzan_channel_v1';
+  static const String shubuhChannelName = 'Alarm Adzan Sholat Subuh';
+  static const String shubuhChannelDesc =
+      'Notifikasi kumandang Adzan khusus waktu sholat Subuh Suara Nabawiy';
+
   static const String tarhimChannelId = 'tarhim_prayer_channel_v3';
   static const String tarhimChannelName = 'Pengingat Tarhim Menjelang Subuh';
   static const String tarhimChannelDesc =
@@ -90,6 +95,17 @@ class PrayerNotificationService {
       enableVibration: true,
     );
 
+    const AndroidNotificationChannel shubuhChannel = AndroidNotificationChannel(
+      shubuhChannelId,
+      shubuhChannelName,
+      description: shubuhChannelDesc,
+      importance: Importance.max,
+      playSound: true,
+      sound: RawResourceAndroidNotificationSound('shubuh'),
+      audioAttributesUsage: AudioAttributesUsage.alarm,
+      enableVibration: true,
+    );
+
     const AndroidNotificationChannel tarhimChannel = AndroidNotificationChannel(
       tarhimChannelId,
       tarhimChannelName,
@@ -102,6 +118,7 @@ class PrayerNotificationService {
     );
 
     await androidImpl?.createNotificationChannel(adzanChannel);
+    await androidImpl?.createNotificationChannel(shubuhChannel);
     await androidImpl?.createNotificationChannel(tarhimChannel);
 
     _isInitialized = true;
@@ -178,15 +195,21 @@ class PrayerNotificationService {
 
         // Hanya jadwalkan jika waktu sholat masih di depan (belum terlewat)
         if (prayerDateTime.isAfter(now)) {
+          final isSubuh = name == 'Subuh';
+          final soundName = isSubuh ? 'shubuh' : 'adzan';
+          final channelId = isSubuh ? shubuhChannelId : adzanChannelId;
+          final channelName = isSubuh ? shubuhChannelName : adzanChannelName;
+          final channelDesc = isSubuh ? shubuhChannelDesc : adzanChannelDesc;
+
           await _scheduleNotification(
             id: notifId,
             title: 'Waktu Sholat $name Telah Masuk',
             body: 'Saatnya menunaikan ibadah sholat $name untuk wilayah ${schedule.cityName ?? 'Anda'}.',
             scheduledDate: prayerDateTime,
-            soundResourceName: 'adzan',
-            channelId: adzanChannelId,
-            channelName: adzanChannelName,
-            channelDesc: adzanChannelDesc,
+            soundResourceName: soundName,
+            channelId: channelId,
+            channelName: channelName,
+            channelDesc: channelDesc,
           );
 
           // Jika Subuh aktif dan tarhim diaktifkan, jadwalkan Tarhim 10 menit sebelumnya
@@ -292,38 +315,45 @@ class PrayerNotificationService {
   }
 
   /// Membunyikan adzan sekarang juga untuk menguji suara, audio channel, dan izin notifikasi
-  Future<void> testAdzanAlarmNow() async {
+  Future<void> testAdzanAlarmNow({bool isSubuh = false}) async {
     if (!_isInitialized) await init();
     await requestNotificationPermission();
 
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
-      adzanChannelId,
-      adzanChannelName,
-      channelDescription: adzanChannelDesc,
+    final soundName = isSubuh ? 'shubuh' : 'adzan';
+    final channelId = isSubuh ? shubuhChannelId : adzanChannelId;
+    final channelName = isSubuh ? shubuhChannelName : adzanChannelName;
+    final channelDesc = isSubuh ? shubuhChannelDesc : adzanChannelDesc;
+
+    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      channelId,
+      channelName,
+      channelDescription: channelDesc,
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
-      sound: RawResourceAndroidNotificationSound('adzan'),
+      sound: RawResourceAndroidNotificationSound(soundName),
       audioAttributesUsage: AudioAttributesUsage.alarm,
       category: AndroidNotificationCategory.alarm,
       fullScreenIntent: true,
       icon: '@mipmap/ic_launcher',
     );
 
-    const NotificationDetails platformDetails = NotificationDetails(
+    final NotificationDetails platformDetails = NotificationDetails(
       android: androidDetails,
       iOS: DarwinNotificationDetails(
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
-        sound: 'adzan.mp3',
+        sound: '$soundName.mp3',
       ),
     );
 
     await _notificationsPlugin.show(
       999,
-      'Tes Kumandang Adzan Suara Nabawiy',
-      'Alarm adzan berhasil berbunyi! Notifikasi dan suara adzan berfungsi dengan sempurna.',
+      isSubuh ? 'Tes Kumandang Adzan Subuh' : 'Tes Kumandang Adzan Suara Nabawiy',
+      isSubuh
+          ? 'Alarm Adzan Subuh (raw/shubuh.mp3) berhasil berbunyi dengan sempurna.'
+          : 'Alarm adzan berhasil berbunyi! Notifikasi dan suara adzan berfungsi dengan sempurna.',
       platformDetails,
     );
   }

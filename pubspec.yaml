@@ -26,6 +26,7 @@ dependencies:
   timezone: ^0.9.4
   flutter_timezone: ^3.0.1
   hijri: ^3.0.1
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +38,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
+    - assets/images/header_ornament.jpg
     - assets/program.json
 
 flutter_launcher_icons:

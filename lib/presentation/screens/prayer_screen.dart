@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../core/constants.dart';
 import '../../core/date_helper.dart';
 import '../../data/models/prayer_schedule.dart';
@@ -15,10 +16,7 @@ class PrayerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => PrayerCubit()..loadSchedule(),
-      child: _PrayerScreenView(onBackPressed: onBackPressed),
-    );
+    return _PrayerScreenView(onBackPressed: onBackPressed);
   }
 }
 
@@ -56,14 +54,19 @@ class _PrayerScreenView extends StatelessWidget {
                       else
                         const Padding(
                           padding: EdgeInsets.only(right: 12),
-                          child: Icon(Icons.info_outline,
-                              color: AppColors.gold, size: 18),
+                          child: Icon(
+                            Icons.info_outline,
+                            color: AppColors.gold,
+                            size: 18,
+                          ),
                         ),
                       Expanded(
                         child: Text(
                           msg,
                           style: const TextStyle(
-                              fontSize: 13, color: Colors.white),
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],
@@ -108,13 +111,18 @@ class _PrayerScreenView extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.cloud_off_rounded,
-                        color: AppColors.gold, size: 56),
+                    const Icon(
+                      Icons.cloud_off_rounded,
+                      color: AppColors.gold,
+                      size: 56,
+                    ),
                     const SizedBox(height: 16),
                     Text(
                       state.message,
                       style: const TextStyle(
-                          color: AppColors.white70, fontSize: 14),
+                        color: AppColors.white70,
+                        fontSize: 14,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),
@@ -126,14 +134,18 @@ class _PrayerScreenView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 24, vertical: 12),
+                          horizontal: 24,
+                          vertical: 12,
+                        ),
                       ),
-                      onPressed: () => context
-                          .read<PrayerCubit>()
-                          .loadSchedule(forceRefresh: true),
+                      onPressed: () => context.read<PrayerCubit>().loadSchedule(
+                        forceRefresh: true,
+                      ),
                       icon: const Icon(Icons.refresh_rounded),
-                      label: const Text('Coba Lagi',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        'Coba Lagi',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ],
                 ),
@@ -195,13 +207,9 @@ class _PrayerScreenView extends StatelessWidget {
                   _buildPrayerList(context, state),
                   const SizedBox(height: 24),
 
-                  // ── Tashih LF NU Verification Badge ──
-                  _buildTashihNuBadge(),
-                  const SizedBox(height: 20),
-
-                  // ── Support Button ──
-                  _buildSupportButton(context),
-                  const SizedBox(height: 24),
+                  // ── Sumber Pengambilan Waktu Sholat (digitalfalak.com) ──
+                  _buildSourceAttribution(),
+                  const SizedBox(height: 28),
                 ],
               ),
             ),
@@ -216,8 +224,11 @@ class _PrayerScreenView extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppColors.white, size: 24),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: AppColors.white,
+            size: 24,
+          ),
           onPressed: () {
             if (onBackPressed != null) {
               onBackPressed!();
@@ -239,8 +250,11 @@ class _PrayerScreenView extends StatelessWidget {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.share_outlined,
-              color: AppColors.white70, size: 22),
+          icon: const Icon(
+            Icons.share_outlined,
+            color: AppColors.white70,
+            size: 22,
+          ),
           tooltip: 'Bagikan Jadwal',
           onPressed: () {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -254,14 +268,20 @@ class _PrayerScreenView extends StatelessWidget {
           },
         ),
         IconButton(
-          icon: const Icon(Icons.info_outline_rounded,
-              color: AppColors.white70, size: 22),
+          icon: const Icon(
+            Icons.info_outline_rounded,
+            color: AppColors.white70,
+            size: 22,
+          ),
           tooltip: 'Informasi Falakiyah',
           onPressed: () => _showFalakInfoDialog(context),
         ),
         IconButton(
-          icon: const Icon(Icons.settings_outlined,
-              color: AppColors.white70, size: 22),
+          icon: const Icon(
+            Icons.settings_outlined,
+            color: AppColors.white70,
+            size: 22,
+          ),
           tooltip: 'Pengaturan Notifikasi',
           onPressed: () => _showSettingsDialog(context),
         ),
@@ -356,13 +376,18 @@ class _PrayerScreenView extends StatelessWidget {
                       ),
                     )
                   else
-                    const Icon(Icons.gps_fixed_rounded,
-                        color: AppColors.gold, size: 14),
+                    const Icon(
+                      Icons.gps_fixed_rounded,
+                      color: AppColors.gold,
+                      size: 14,
+                    ),
                   const SizedBox(width: 6),
                   Text(
                     isUpdating ? 'Memperbarui...' : 'Update',
                     style: TextStyle(
-                      color: isUpdating ? AppColors.goldLight : AppColors.white90,
+                      color: isUpdating
+                          ? AppColors.goldLight
+                          : AppColors.white90,
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
@@ -399,24 +424,78 @@ class _PrayerScreenView extends StatelessWidget {
           // Tombol Tes Adzan
           InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () async {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Memutar simulasi Adzan & Notifikasi...'),
-                  backgroundColor: AppColors.backgroundWarm,
-                  behavior: SnackBarBehavior.floating,
-                  duration: Duration(seconds: 3),
+            onTap: () {
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: AppColors.surface,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                ),
+                builder: (ctx) => SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'Pilih Simulasi Tes Alarm Adzan',
+                          style: TextStyle(
+                            color: AppColors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        ListTile(
+                          leading: const Icon(Icons.wb_twilight_rounded, color: AppColors.gold),
+                          title: const Text('Adzan Subuh', style: TextStyle(color: AppColors.white)),
+                          subtitle: const Text('Memutar audio raw/shubuh.mp3', style: TextStyle(color: AppColors.white50, fontSize: 12)),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Memutar simulasi Adzan Subuh (raw/shubuh.mp3)...'),
+                                backgroundColor: AppColors.backgroundWarm,
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(seconds: 3),
+                              ),
+                            );
+                            await PrayerNotificationService().testAdzanAlarmNow(isSubuh: true);
+                          },
+                        ),
+                        ListTile(
+                          leading: const Icon(Icons.wb_sunny_rounded, color: AppColors.gold),
+                          title: const Text('Adzan Sholat Lainnya (Dzuhur, Ashar, Maghrib, Isya)', style: TextStyle(color: AppColors.white)),
+                          subtitle: const Text('Memutar audio raw/adzan.mp3', style: TextStyle(color: AppColors.white50, fontSize: 12)),
+                          onTap: () async {
+                            Navigator.pop(ctx);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Memutar simulasi Adzan Umum (raw/adzan.mp3)...'),
+                                backgroundColor: AppColors.backgroundWarm,
+                                behavior: SnackBarBehavior.floating,
+                                duration: Duration(seconds: 3),
+                              ),
+                            );
+                            await PrayerNotificationService().testAdzanAlarmNow(isSubuh: false);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               );
-              await PrayerNotificationService().testAdzanAlarmNow();
             },
             child: const Padding(
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.notifications_active_outlined,
-                      color: AppColors.gold, size: 14),
+                  Icon(
+                    Icons.notifications_active_outlined,
+                    color: AppColors.gold,
+                    size: 14,
+                  ),
                   SizedBox(width: 5),
                   Text(
                     'Tes Adzan',
@@ -464,8 +543,11 @@ class _PrayerScreenView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chevron_left_rounded,
-                        color: AppColors.gold, size: 28),
+                    icon: const Icon(
+                      Icons.chevron_left_rounded,
+                      color: AppColors.gold,
+                      size: 28,
+                    ),
                     onPressed: () => context.read<PrayerCubit>().previousDay(),
                     tooltip: 'Hari Sebelumnya',
                   ),
@@ -497,16 +579,21 @@ class _PrayerScreenView extends StatelessWidget {
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 4),
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         transitionBuilder: (child, animation) {
                           return FadeTransition(
-                              opacity: animation, child: child);
+                            opacity: animation,
+                            child: child,
+                          );
                         },
                         child: Column(
                           key: ValueKey(
-                              '${state.selectedDate.year}_${state.selectedDate.month}_${state.selectedDate.day}'),
+                            '${state.selectedDate.year}_${state.selectedDate.month}_${state.selectedDate.day}',
+                          ),
                           children: [
                             Text(
                               DateHelper.formatGregorian(state.selectedDate),
@@ -531,8 +618,11 @@ class _PrayerScreenView extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.chevron_right_rounded,
-                        color: AppColors.gold, size: 28),
+                    icon: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.gold,
+                      size: 28,
+                    ),
                     onPressed: () => context.read<PrayerCubit>().nextDay(),
                     tooltip: 'Hari Berikutnya',
                   ),
@@ -570,7 +660,8 @@ class _PrayerScreenView extends StatelessWidget {
       },
       child: Container(
         key: ValueKey(
-            'prayer_list_${state.selectedDate.year}_${state.selectedDate.month}_${state.selectedDate.day}'),
+          'prayer_list_${state.selectedDate.year}_${state.selectedDate.month}_${state.selectedDate.day}',
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -587,8 +678,9 @@ class _PrayerScreenView extends StatelessWidget {
         child: Column(
           children: prayers.map((item) {
             final isHighlighted = item.name.toLowerCase() == nextName;
-            final isNotifEnabled =
-                state.enabledNotifications.contains(item.name);
+            final isNotifEnabled = state.enabledNotifications.contains(
+              item.name,
+            );
 
             return _buildPrayerItemRow(
               context: context,
@@ -682,7 +774,9 @@ class _PrayerScreenView extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: isHighlighted
             ? Border.all(
-                color: AppColors.gold.withValues(alpha: 0.5), width: 1.0)
+                color: AppColors.gold.withValues(alpha: 0.5),
+                width: 1.0,
+              )
             : null,
       ),
       child: Row(
@@ -723,98 +817,44 @@ class _PrayerScreenView extends StatelessWidget {
     );
   }
 
-  /// Tashih Lembaga Falakiyah Nahdlatul Ulama
-  Widget _buildTashihNuBadge() {
-    return const Column(
-      children: [
-        Text(
-          'Waktu Shalat telah ditashih oleh',
-          style: TextStyle(
-            color: AppColors.white50,
-            fontSize: 12,
-            fontWeight: FontWeight.w400,
-          ),
-        ),
-        SizedBox(height: 4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              'Lembaga Falakiyah Nahdlatul Ulama',
+  /// Sumber pengambilan waktu sholat (digitalfalak.com)
+  Widget _buildSourceAttribution() {
+    return Center(
+      child: InkWell(
+        onTap: () async {
+          final uri = Uri.parse('https://www.digitalfalak.com/');
+          try {
+            await launchUrl(uri, mode: LaunchMode.externalApplication);
+          } catch (e) {
+            debugPrint('[PrayerScreen] Gagal membuka URL: $e');
+          }
+        },
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          child: RichText(
+            textAlign: TextAlign.center,
+            text: const TextSpan(
               style: TextStyle(
-                color: AppColors.white,
-                fontSize: 13,
-                fontWeight: FontWeight.bold,
+                color: AppColors.white50,
+                fontSize: 12,
+                height: 1.5,
               ),
-            ),
-            SizedBox(width: 6),
-            Icon(
-              Icons.check_circle,
-              color: AppColors.gold,
-              size: 16,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  /// Tombol: "Dukung kami untuk terus berkembang"
-  Widget _buildSupportButton(BuildContext context) {
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(
-        foregroundColor: AppColors.gold,
-        side: const BorderSide(color: AppColors.gold, width: 1.1),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        backgroundColor: AppColors.surfaceLight,
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      ),
-      onPressed: () {
-        showDialog(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: AppColors.gold.withValues(alpha: 0.3)),
-            ),
-            title: const Row(
               children: [
-                Icon(Icons.volunteer_activism_outlined,
-                    color: AppColors.gold),
-                SizedBox(width: 10),
-                Text(
-                  'Dukung Kami',
+                TextSpan(
+                  text: 'Sumber pengambilan waktu sholat pada aplikasi suaranabawiy adalah ',
+                ),
+                TextSpan(
+                  text: 'digitalfalak.com',
                   style: TextStyle(
-                    fontSize: 17,
+                    color: AppColors.gold,
                     fontWeight: FontWeight.bold,
-                    color: AppColors.white,
+                    decoration: TextDecoration.underline,
                   ),
                 ),
               ],
             ),
-            content: const Text(
-              'Terima kasih telah menggunakan aplikasi Radio Suara Nabawiy & Jadwal Sholat Falakiyah NU.\n\nSemoga menjadi wasilah amal jariyah dan membawa keberkahan bagi kita semua.',
-              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.white70),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: const Text('Tutup',
-                    style: TextStyle(color: AppColors.gold)),
-              ),
-            ],
           ),
-        );
-      },
-      icon: const Icon(Icons.volunteer_activism_outlined, size: 20),
-      label: const Text(
-        'Dukung kami untuk terus berkembang',
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
         ),
       ),
     );
@@ -849,20 +889,30 @@ class _PrayerScreenView extends StatelessWidget {
           children: [
             Text(
               'Perhitungan Jadwal Sholat menggunakan hisab kontemporer berbasis Waktu Setempat (WS) yang ditashih oleh Lembaga Falakiyah Nahdlatul Ulama (LF-PBNU).',
-              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.white70),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppColors.white70,
+              ),
             ),
             SizedBox(height: 12),
             Text(
               'Data dilengkapi dengan koreksi koordinat GPS otomatis dan penyesuaian ikhtiyat (pengaman waktu) sesuai kaidah hisab.',
-              style: TextStyle(fontSize: 13, height: 1.4, color: AppColors.white70),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                color: AppColors.white70,
+              ),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Mengerti',
-                style: TextStyle(color: AppColors.gold)),
+            child: const Text(
+              'Mengerti',
+              style: TextStyle(color: AppColors.gold),
+            ),
           ),
         ],
       ),
@@ -884,8 +934,7 @@ class _PrayerScreenView extends StatelessWidget {
           children: [
             const Row(
               children: [
-                Icon(Icons.explore_outlined,
-                    color: AppColors.gold, size: 24),
+                Icon(Icons.explore_outlined, color: AppColors.gold, size: 24),
                 SizedBox(width: 10),
                 Text(
                   'Informasi Arah Kiblat',
@@ -903,12 +952,17 @@ class _PrayerScreenView extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surfaceLight,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: AppColors.gold.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.wb_sunny_outlined,
-                      color: AppColors.gold, size: 24),
+                  const Icon(
+                    Icons.wb_sunny_outlined,
+                    color: AppColors.gold,
+                    size: 24,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -917,7 +971,9 @@ class _PrayerScreenView extends StatelessWidget {
                         const Text(
                           'Waktu Rashdul Qiblah (Bayangan Kiblat):',
                           style: TextStyle(
-                              fontSize: 12, color: AppColors.white70),
+                            fontSize: 12,
+                            color: AppColors.white70,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -937,7 +993,11 @@ class _PrayerScreenView extends StatelessWidget {
             const SizedBox(height: 14),
             const Text(
               'Pada waktu di atas, bayangan benda yang berdiri tegak lurus di bawah sinar matahari mengarah tepat ke arah Kiblat (Ka\'bah).',
-              style: TextStyle(fontSize: 13, color: AppColors.white50, height: 1.4),
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.white50,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -951,8 +1011,10 @@ class _PrayerScreenView extends StatelessWidget {
                   ),
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Tutup',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Tutup',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -991,8 +1053,10 @@ class _PrayerScreenView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Selesai',
-                style: TextStyle(color: AppColors.gold)),
+            child: const Text(
+              'Selesai',
+              style: TextStyle(color: AppColors.gold),
+            ),
           ),
         ],
       ),

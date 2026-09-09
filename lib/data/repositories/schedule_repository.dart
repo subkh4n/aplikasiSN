@@ -70,10 +70,12 @@ class ScheduleRepository {
   }
 
   String _cleanTimeStr(String time) {
-    final lower = time.toLowerCase();
-    if (lower == 'dzuhur' || lower == 'dhuhur') return '12.00';
+    final lower = time.toLowerCase().trim();
+    if (lower == 'dzuhur' || lower == 'dhuhur') return '11.45';
     if (lower == "magrib" || lower == "maghrib") return '18.00'; // Approximate time
-    if (lower == "isya'") return '19.00';
+    if (lower == "isya'" || lower == 'isya') return '19.00';
+    if (lower == 'subuh' || lower == 'shubuh') return '04.10';
+    if (lower == 'ashar' || lower == 'ashr') return '15.00';
     return time;
   }
 

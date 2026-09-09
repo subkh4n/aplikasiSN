@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/constants.dart';
@@ -5,8 +6,13 @@ import '../../data/models/program_schedule.dart';
 
 class ScheduleMenuScreen extends StatefulWidget {
   final List<ProgramSchedule> schedules;
+  final ProgramItem? currentProgram;
 
-  const ScheduleMenuScreen({super.key, required this.schedules});
+  const ScheduleMenuScreen({
+    super.key,
+    required this.schedules,
+    this.currentProgram,
+  });
 
   @override
   State<ScheduleMenuScreen> createState() => _ScheduleMenuScreenState();
@@ -14,6 +20,7 @@ class ScheduleMenuScreen extends StatefulWidget {
 
 class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
   String? _selectedHari;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -38,6 +45,17 @@ class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
     } else if (widget.schedules.isNotEmpty) {
       _selectedHari = widget.schedules.first.hari;
     }
+
+    // Auto-refresh LIVE status setiap 30 detik agar perpindahan jam otomatis terupdate
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -59,6 +77,8 @@ class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
               )
               .jadwal
         : widget.schedules.first.jadwal;
+
+    final activeIndex = _getActiveLiveIndex(scheduleItems);
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -144,10 +164,7 @@ class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
               ),
               itemBuilder: (context, index) {
                 final item = scheduleItems[index];
-                final isLive = _isCurrentlyAiring(
-                  _selectedHari ?? '',
-                  item.jam,
-                );
+                final isLive = (activeIndex == index);
 
                 return Container(
                   padding: const EdgeInsets.symmetric(
@@ -225,21 +242,42 @@ class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
                                 if (isLive)
                                   Container(
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 2,
+                                      horizontal: 7,
+                                      vertical: 2.5,
                                     ),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF10B981),
                                       borderRadius: BorderRadius.circular(4),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                                          blurRadius: 6,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
                                     ),
-                                    child: const Text(
-                                      'LIVE',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.bold,
-                                        letterSpacing: 0.5,
-                                      ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 5,
+                                          height: 5,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Text(
+                                          'LIVE',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 0.6,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                               ],
@@ -266,50 +304,87 @@ class _ScheduleMenuScreenState extends State<ScheduleMenuScreen> {
     );
   }
 
-  /// Cek apakah program ini sedang tayang saat ini (WIB)
-  bool _isCurrentlyAiring(String hari, String jam) {
+  /// Cek apakah hari yang dipilih adalah hari ini (WIB)
+  bool _isToday(String hari) {
+    final now = DateTime.now().toUtc().add(const Duration(hours: 7));
+    final List<String> days = [
+      'Senin',
+      'Selasa',
+      'Rabu',
+      'Kamis',
+      'Jumat',
+      'Sabtu',
+      'Ahad',
+    ];
+    final todayStr = days[now.weekday - 1];
+    return todayStr.toLowerCase() == hari.toLowerCase();
+  }
+
+  String _cleanTimeStr(String time) {
+    final lower = time.toLowerCase().trim();
+    if (lower == 'dzuhur' || lower == 'dhuhur') return '11.45';
+    if (lower == 'magrib' || lower == 'maghrib') return '18.00';
+    if (lower == "isya'" || lower == 'isya') return '19.00';
+    if (lower == 'subuh' || lower == 'shubuh') return '04.10';
+    if (lower == 'ashar' || lower == 'ashr') return '15.00';
+    return time;
+  }
+
+  int? _parseToMinutes(String timeStr) {
+    final cleaned = _cleanTimeStr(timeStr.trim());
+    final parts = cleaned.replaceAll(':', '.').split('.');
+    if (parts.isEmpty) return null;
+    final h = int.tryParse(parts[0].trim());
+    if (h == null) return null;
+    final m = parts.length > 1 ? (int.tryParse(parts[1].trim()) ?? 0) : 0;
+    return h * 60 + m;
+  }
+
+  /// Cek apakah jam program sedang berlangsung saat ini (WIB)
+  bool _isCurrentlyAiring(String jam) {
     try {
       final now = DateTime.now().toUtc().add(const Duration(hours: 7));
-      final List<String> days = [
-        'Senin',
-        'Selasa',
-        'Rabu',
-        'Kamis',
-        'Jumat',
-        'Sabtu',
-        'Ahad',
-      ];
-      final todayStr = days[now.weekday - 1];
-      if (todayStr.toLowerCase() != hari.toLowerCase()) return false;
+      final currentMinutes = now.hour * 60 + now.minute;
 
       final parts = jam.split('-');
       if (parts.length != 2) return false;
 
-      final startParts = parts[0].trim().replaceAll(':', '.').split('.');
-      final endParts = parts[1].trim().replaceAll(':', '.').split('.');
-      if (startParts.length < 2 || endParts.length < 2) return false;
+      final startMinutes = _parseToMinutes(parts[0]);
+      final endMinutes = _parseToMinutes(parts[1]);
 
-      final startHour = int.parse(startParts[0]);
-      final startMinute = int.parse(startParts[1]);
-      final endHour = int.parse(endParts[0]);
-      final endMinute = int.parse(endParts[1]);
+      if (startMinutes == null || endMinutes == null) return false;
 
-      final currentMinutes = now.hour * 60 + now.minute;
-      final startTotalMinutes = startHour * 60 + startMinute;
-      var endTotalMinutes = endHour * 60 + endMinute;
-
-      if (endTotalMinutes < startTotalMinutes) {
-        endTotalMinutes += 24 * 60;
-        if (currentMinutes < startTotalMinutes) {
-          return (currentMinutes + 24 * 60) >= startTotalMinutes &&
-              (currentMinutes + 24 * 60) < endTotalMinutes;
-        }
+      if (endMinutes < startMinutes) {
+        // Melewati tengah malam
+        return currentMinutes >= startMinutes || currentMinutes < endMinutes;
       }
 
-      return currentMinutes >= startTotalMinutes &&
-          currentMinutes < endTotalMinutes;
+      return currentMinutes >= startMinutes && currentMinutes < endMinutes;
     } catch (_) {
       return false;
     }
+  }
+
+  /// Menentukan index item yang sedang berstatus LIVE
+  int? _getActiveLiveIndex(List<ProgramItem> items) {
+    if (!_isToday(_selectedHari ?? '')) return null;
+
+    // 1. Cek kecocokan langsung dengan currentProgram jika ada
+    if (widget.currentProgram != null) {
+      final idx = items.indexWhere(
+        (it) =>
+            it.program == widget.currentProgram!.program &&
+            it.jam == widget.currentProgram!.jam,
+      );
+      if (idx != -1) return idx;
+    }
+
+    // 2. Evaluasi jam secara mandiri jika currentProgram belum terisi
+    for (int i = 0; i < items.length; i++) {
+      if (_isCurrentlyAiring(items[i].jam)) {
+        return i;
+      }
+    }
+    return null;
   }
 }

@@ -144,13 +144,44 @@ class PrayerCubit extends Cubit<PrayerState> {
             ? (state as PrayerLoaded).selectedDate
             : DateTime.now());
 
+    // 1. Ambil lokasi tersimpan / default secara instan (0ms)
+    final loc = await _locationService.getSavedLocation();
+
+    // 2. Cek cache offline terlebih dahulu jika tidak dipaksa refresh
+    if (!forceRefresh) {
+      final cachedSchedule = await _repository.getCachedSchedule(
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        cityName: loc.cityName,
+        date: targetDate,
+      );
+
+      if (cachedSchedule != null) {
+        final notifSettings = await _repository.getNotificationSettings();
+        final nextPrayer = cachedSchedule.getNextPrayer(DateTime.now());
+
+        emit(PrayerLoaded(
+          schedule: cachedSchedule,
+          locationName: loc.cityName,
+          latitude: loc.latitude,
+          longitude: loc.longitude,
+          isFromCache: true,
+          isDefaultFallback: loc.isDefaultFallback,
+          nextPrayer: nextPrayer,
+          enabledNotifications: notifSettings,
+          selectedDate: targetDate,
+        ));
+
+        // Sinkronisasi GPS di latar belakang secara non-blocking
+        _syncGpsInBackground(targetDate);
+        return;
+      }
+    }
+
     emit(const PrayerLoading());
 
     try {
-      // 1. Ambil lokasi
-      final loc = await _locationService.determinePosition();
-
-      // 2. Ambil data (Offline-First)
+      // 3. Ambil jadwal sholat menggunakan lokasi tersimpan/default (cepat ~300ms)
       final repoResult = await _repository.getPrayerSchedule(
         latitude: loc.latitude,
         longitude: loc.longitude,
@@ -159,10 +190,7 @@ class PrayerCubit extends Cubit<PrayerState> {
         forceRefresh: forceRefresh,
       );
 
-      // 3. Muat preferensi notifikasi
       final notifSettings = await _repository.getNotificationSettings();
-
-      // 4. Jadwalkan notifikasi jika ada yang aktif
       await _notificationService.scheduleDailyPrayers(
         schedule: repoResult.schedule,
         enabledPrayers: notifSettings,
@@ -183,13 +211,59 @@ class PrayerCubit extends Cubit<PrayerState> {
         selectedDate: targetDate,
       ));
 
-      // Prefetch hari sebelum dan sesudahnya agar navigasi berikutnya instan
       _triggerPrefetchAround(
           targetDate, loc.latitude, loc.longitude, loc.cityName);
+
+      // Sinkronisasi GPS di latar belakang secara non-blocking
+      _syncGpsInBackground(targetDate);
     } catch (e) {
       emit(PrayerError(
           'Tidak dapat memuat jadwal sholat. Pastikan terhubung internet setidaknya satu kali untuk menyimpan cache lokal.\n($e)'));
     }
+  }
+
+  /// Sinkronisasi GPS di latar belakang (tanpa memblokir tampilan UI)
+  Future<void> _syncGpsInBackground(DateTime targetDate) async {
+    try {
+      final gpsLoc = await _locationService.determinePosition(requestPermissionIfNeeded: false);
+      if (gpsLoc.isDefaultFallback) return;
+
+      if (state is PrayerLoaded) {
+        final current = state as PrayerLoaded;
+        final latDiff = (current.latitude - gpsLoc.latitude).abs();
+        final lonDiff = (current.longitude - gpsLoc.longitude).abs();
+
+        if (latDiff > 0.05 || lonDiff > 0.05 || current.locationName != gpsLoc.cityName) {
+          final repoResult = await _repository.getPrayerSchedule(
+            latitude: gpsLoc.latitude,
+            longitude: gpsLoc.longitude,
+            cityName: gpsLoc.cityName,
+            date: targetDate,
+          );
+
+          final notifSettings = await _repository.getNotificationSettings();
+          await _notificationService.scheduleDailyPrayers(
+            schedule: repoResult.schedule,
+            enabledPrayers: notifSettings,
+          );
+
+          final nextPrayer = repoResult.schedule.getNextPrayer(DateTime.now());
+
+          emit(current.copyWith(
+            schedule: repoResult.schedule,
+            locationName: gpsLoc.cityName,
+            latitude: gpsLoc.latitude,
+            longitude: gpsLoc.longitude,
+            isDefaultFallback: false,
+            isFromCache: repoResult.isFromCache,
+            nextPrayer: nextPrayer,
+          ));
+
+          _triggerPrefetchAround(
+              targetDate, gpsLoc.latitude, gpsLoc.longitude, gpsLoc.cityName);
+        }
+      }
+    } catch (_) {}
   }
 
   /// Mengganti tanggal dengan transisi mulus tanpa me-reload seluruh halaman
